@@ -39,11 +39,18 @@ Download the appropriate downloader for your OS and architecture from [voicevox_
 - `models/` — compressed model files (`.vvm`)
 - `onnxruntime/` — ONNX Runtime library
 
+> [!NOTE]
+> If onnxruntime 1.17.3 is installed and the version does not match, specify 1.23.2 to download.
+> `./donwload --onnxruntime-version 1.23.2`
+
 ### 2. Move to a permanent location
 
 ```bash
-mv voicevox_core ~/.local/voicevox_core
+mv voicevox_core ~/.local/
 ```
+
+> [!NOTE]
+> Before performing an upgrade, delete `~/.local/voicevox_core`.
 
 ### 3. Create a symlink (Recommended)
 
