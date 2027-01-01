@@ -41,7 +41,7 @@ composer require revolution/voicevox-core
 
 > [!NOTE]
 > onnxruntime 1.17.3がインストールされてしまってバージョンが合わない場合は1.23.2を指定してダウンロードします。
-> `./donwload --onnxruntime-version 1.23.2`
+> `./download --onnxruntime-version 1.23.2`
 
 ### 2. 任意のパスに移動する
 
