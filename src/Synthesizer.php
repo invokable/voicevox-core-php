@@ -336,6 +336,43 @@ class Synthesizer
     }
 
     /**
+     * AudioQueryからストリーミング音声合成を行う。
+     *
+     * 最初の要素は44バイトのWAVヘッダーで、2番目以降がs16le形式の音声波形。
+     *
+     * @param  string  $audioQueryJson  AudioQuery（JSON文字列）。
+     * @param  int  $styleId  スタイルID。
+     * @param  float  $startOffset  音声の開始位置（秒）。
+     * @param  float  $segmentLength  一度に合成する音声の長さ（秒）。
+     * @param  bool  $enableInterrogativeUpspeak  疑問文の調整を有効にするかどうか。
+     */
+    public function streamingSynthesis(
+        string $audioQueryJson,
+        int $styleId,
+        float $startOffset = 0.0,
+        float $segmentLength = 0.3,
+        bool $enableInterrogativeUpspeak = true,
+    ): SynthesisStream {
+        $options = $this->ffi->voicevox_make_default_streaming_synthesis_options();
+        $options->start_offset = $startOffset;
+        $options->segment_length = $segmentLength;
+        $options->enable_interrogative_upspeak = $enableInterrogativeUpspeak;
+
+        $stream = $this->ffi->new('struct VoicevoxSynthesisStream*');
+        $result = $this->ffi->voicevox_synthesizer_streaming_synthesis(
+            $this->handle,
+            $audioQueryJson,
+            $styleId,
+            $options,
+            FFI::addr($stream),
+        );
+
+        VoicevoxResultCode::check($result, $this->ffi);
+
+        return SynthesisStream::fromPtr($stream, $this->ffi, $this);
+    }
+
+    /**
      * AudioFeatureSliceを16-bit PCMとしてrenderする（内部用）。
      *
      * @internal

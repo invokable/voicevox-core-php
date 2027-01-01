@@ -15,7 +15,7 @@ This is a package for pure PHP. For general use, the [Laravel version](https://g
 
 - PHP 8.3+
 - `ext-ffi` extension enabled
-- VOICEVOX CORE 0.17.1+
+- VOICEVOX CORE 0.17.3+
 
 > [!NOTE]
 > PHP FFI is typically disabled in web server environments (e.g., FPM with `ffi.enable=false`). This library is intended for **local CLI use only**.
@@ -129,7 +129,7 @@ Run with:
 php talk.php
 ```
 
-For frame-based PCM rendering, see [`example/streaming-talk.php`](example/streaming-talk.php). The C API exposes AudioFeature creation and range rendering, but not the higher-level `streaming_synthesis` API. Each rendered chunk is raw 16-bit PCM, not a WAV file; this path requires a VVM v2 model.
+For frame-based PCM rendering, see [`example/streaming-talk.php`](example/streaming-talk.php). Each rendered chunk is raw 16-bit PCM, not a WAV file; this path requires a VVM v2 model. Since CORE 0.17.3, the higher-level `streaming_synthesis` API is also available as `Synthesizer::streamingSynthesis()`, which yields a 44-byte WAV header followed by s16le PCM chunks.
 
 ## Testing
 
@@ -185,6 +185,7 @@ Voice model file (`.vvm` file).
 | `static open(string $path): self` | Open a `.vvm` file. |
 | `id(): string` | Return the voice model ID as a hex string (16 bytes). |
 | `createMetasJson(): string` | Return speaker metadata as a JSON string. |
+| `samplingRate(): int` | Return the sampling rate of the voice model. |
 | `close(): void` | Close the file and release resources. |
 
 ---
@@ -211,6 +212,7 @@ Main text-to-speech synthesizer.
 | `replaceMoraPitch(string $accentPhrasesJson, int $styleId): string` | Return new accent phrases with updated mora pitch. |
 | `synthesis(string $audioQueryJson, int $styleId, bool $enableInterrogativeUpspeak = true): string` | Synthesize speech from an AudioQuery JSON. Returns WAV binary. |
 | `createAudioFeature(string $audioQueryJson, int $styleId, bool $enableInterrogativeUpspeak = true): AudioFeature` | Create the intermediate representation used for frame-based rendering. |
+| `streamingSynthesis(string $audioQueryJson, int $styleId, float $startOffset = 0.0, float $segmentLength = 0.3, bool $enableInterrogativeUpspeak = true): SynthesisStream` | Start streaming synthesis from an AudioQuery JSON. The first chunk is a 44-byte WAV header, followed by s16le PCM chunks. |
 | `tts(string $text, int $styleId, bool $enableInterrogativeUpspeak = true): string` | Synthesize speech from Japanese text in one step. Returns WAV binary. |
 | `ttsFromKana(string $kana, int $styleId, bool $enableInterrogativeUpspeak = true): string` | Synthesize speech from kana notation. Returns WAV binary. |
 | `createSingFrameAudioQuery(string $scoreJson, int $styleId): string` | Generate a singing synthesis query JSON from a musical score. |
@@ -233,6 +235,15 @@ Main text-to-speech synthesizer.
 | `AudioFeatureSlice::isEmpty(): bool` | Check whether the slice has no frames. |
 | `AudioFeatureSlice::slice(int $startInclusive, int $end, bool $endIsInclusive = false, bool $clamp = false, bool $allowStartExceedsEnd = false): AudioFeatureSlice` | Create a subslice using the same range options. |
 | `AudioFeatureSlice::render(): string` | Render the slice as PCM. |
+
+### `SynthesisStream`
+
+Streaming synthesis stream returned by `Synthesizer::streamingSynthesis()`. Synthesis runs only as chunks are requested.
+
+| Method | Description |
+|--------|-------------|
+| `next(): ?string` | Return the next chunk (44-byte WAV header first, then s16le PCM), or `null` at the end of the stream. |
+| `chunks(): Generator` | Yield all remaining chunks in order. |
 
 ---
 
