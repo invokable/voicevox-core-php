@@ -15,7 +15,7 @@
 
 - PHP 8.3以上
 - `ext-ffi` 拡張が有効であること
-- VOICEVOX CORE 0.17.1以上
+- VOICEVOX CORE 0.17.3以上
 
 > [!NOTE]
 > PHP FFIはWebサーバー環境（FPMなど）では無効にされていることが多いため（`ffi.enable=false`）、このライブラリは**ローカルCLIでの利用を想定**しています。
@@ -137,7 +137,7 @@ echo 'Wrote ' . $outPath . PHP_EOL;
 php talk.php
 ```
 
-フレーム単位でPCMを生成する例は [`example/streaming-talk.php`](example/streaming-talk.php) を参照してください。C APIにはAudioFeatureの作成と範囲renderの機能がありますが、高レベルの `streaming_synthesis` APIはありません。各チャンクの出力はWAVではなく16-bit PCMの生データで、この方法にはVVM v2モデルが必要です。
+フレーム単位でPCMを生成する例は [`example/streaming-talk.php`](example/streaming-talk.php) を参照してください。各チャンクの出力はWAVではなく16-bit PCMの生データで、この方法にはVVM v2モデルが必要です。CORE 0.17.3からは、高レベルの `streaming_synthesis` APIも `Synthesizer::streamingSynthesis()` として利用できます。44バイトのWAVヘッダーに続いてs16le PCMのチャンクが返ります。
 
 ## テスト
 
@@ -193,6 +193,7 @@ OpenJTalkを使用したテキスト解析器。
 | `static open(string $path): self` | `.vvm` ファイルを開きます。 |
 | `id(): string` | 音声モデルIDをhex文字列（16バイト）で返します。 |
 | `createMetasJson(): string` | 話者のメタ情報をJSON文字列で返します。 |
+| `samplingRate(): int` | 音声モデルのサンプリングレートを返します。 |
 | `close(): void` | ファイルを閉じてリソースを解放します。 |
 
 ---
@@ -219,6 +220,7 @@ OpenJTalkを使用したテキスト解析器。
 | `replaceMoraPitch(string $accentPhrasesJson, int $styleId): string` | モーラの音高を変更した新しいアクセント句配列のJSONを返します。 |
 | `synthesis(string $audioQueryJson, int $styleId, bool $enableInterrogativeUpspeak = true): string` | AudioQuery JSONから音声合成します。WAVバイナリを返します。 |
 | `createAudioFeature(string $audioQueryJson, int $styleId, bool $enableInterrogativeUpspeak = true): AudioFeature` | フレーム単位のrenderに使う中間表現を作成します。 |
+| `streamingSynthesis(string $audioQueryJson, int $styleId, float $startOffset = 0.0, float $segmentLength = 0.3, bool $enableInterrogativeUpspeak = true): SynthesisStream` | AudioQuery JSONからストリーミング音声合成を開始します。最初のチャンクは44バイトのWAVヘッダーで、以降はs16le PCMです。 |
 | `tts(string $text, int $styleId, bool $enableInterrogativeUpspeak = true): string` | 日本語テキストから1ステップで音声合成します。WAVバイナリを返します。 |
 | `ttsFromKana(string $kana, int $styleId, bool $enableInterrogativeUpspeak = true): string` | AquesTalk風記法から音声合成します。WAVバイナリを返します。 |
 | `createSingFrameAudioQuery(string $scoreJson, int $styleId): string` | 楽譜JSONから歌唱音声合成用クエリのJSONを生成します。 |
@@ -241,6 +243,15 @@ OpenJTalkを使用したテキスト解析器。
 | `AudioFeatureSlice::isEmpty(): bool` | sliceが空かどうかを返します。 |
 | `AudioFeatureSlice::slice(int $startInclusive, int $end, bool $endIsInclusive = false, bool $clamp = false, bool $allowStartExceedsEnd = false): AudioFeatureSlice` | 同じ範囲オプションで部分sliceを作成します。 |
 | `AudioFeatureSlice::render(): string` | sliceをPCMとしてrenderします。 |
+
+### `SynthesisStream`
+
+`Synthesizer::streamingSynthesis()` が返すストリーミング音声合成のストリームです。チャンクが要求されるまで音声合成は行われません。
+
+| メソッド | 説明 |
+|--------|-------------|
+| `next(): ?string` | 次のチャンク（最初は44バイトのWAVヘッダー、以降はs16le PCM）を返します。終端では `null` を返します。 |
+| `chunks(): Generator` | 残りの全チャンクを順に生成します。 |
 
 ---
 
