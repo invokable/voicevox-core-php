@@ -1,4 +1,4 @@
-/* PHP FFI Declaration for VOICEVOX Core v0.17.1+ (LOAD_ONNXRUNTIME mode)
+/* PHP FFI Declaration for VOICEVOX Core v0.17.3+ (LOAD_ONNXRUNTIME mode)
  * Pre-processed from voicevox_core.h:
  *   - Removed all #ifdef / #if / #define / #endif blocks
  *   - Removed __declspec(dllimport)
@@ -25,6 +25,7 @@ typedef struct VoicevoxSynthesizer VoicevoxSynthesizer;
 typedef struct VoicevoxAudioFeature VoicevoxAudioFeature;
 typedef struct VoicevoxUserDict VoicevoxUserDict;
 typedef struct VoicevoxVoiceModelFile VoicevoxVoiceModelFile;
+typedef struct VoicevoxSynthesisStream VoicevoxSynthesisStream;
 
 /* ---- Enums (as typedef int32_t) ---- */
 typedef int32_t VoicevoxAccelerationMode;
@@ -67,6 +68,12 @@ typedef struct VoicevoxAudioFeatureSlice {
 typedef struct VoicevoxTtsOptions {
     bool enable_interrogative_upspeak;
 } VoicevoxTtsOptions;
+
+typedef struct VoicevoxStreamingSynthesisOptions {
+    double start_offset;
+    double segment_length;
+    bool   enable_interrogative_upspeak;
+} VoicevoxStreamingSynthesisOptions;
 
 typedef struct VoicevoxUserDictWord {
     const char *surface;
@@ -143,6 +150,9 @@ void voicevox_voice_model_file_id(
     uint8_t *output_voice_model_id
 );
 char *voicevox_voice_model_file_create_metas_json(
+    const struct VoicevoxVoiceModelFile *model
+);
+uint32_t voicevox_voice_model_file_sampling_rate(
     const struct VoicevoxVoiceModelFile *model
 );
 void voicevox_voice_model_file_delete(struct VoicevoxVoiceModelFile *model);
@@ -288,6 +298,23 @@ int32_t voicevox_synthesizer_render(
     uint8_t **output_pcm
 );
 void voicevox_audio_feature_delete(struct VoicevoxAudioFeature *audio_feature);
+
+/* ---- Streaming Synthesis ---- */
+struct VoicevoxStreamingSynthesisOptions
+voicevox_make_default_streaming_synthesis_options(void);
+int32_t voicevox_synthesizer_streaming_synthesis(
+    const struct VoicevoxSynthesizer *synthesizer,
+    const char *audio_query_json,
+    uint32_t style_id,
+    struct VoicevoxStreamingSynthesisOptions options,
+    struct VoicevoxSynthesisStream **out_stream
+);
+int32_t voicevox_synthesis_stream_next(
+    const struct VoicevoxSynthesisStream *stream,
+    uintptr_t *output_chunk_length,
+    uint8_t **output_chunk
+);
+void voicevox_synthesis_stream_delete(struct VoicevoxSynthesisStream *stream);
 
 struct VoicevoxTtsOptions voicevox_make_default_tts_options(void);
 int32_t voicevox_synthesizer_tts(

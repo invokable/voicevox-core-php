@@ -60,6 +60,14 @@ class VoiceModelFile
     }
 
     /**
+     * 音声のサンプリングレートを返す。
+     */
+    public function samplingRate(): int
+    {
+        return (int) $this->ffi->voicevox_voice_model_file_sampling_rate($this->handle);
+    }
+
+    /**
      * VVMファイルを閉じる。
      */
     public function close(): void

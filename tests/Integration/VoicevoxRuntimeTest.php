@@ -226,6 +226,52 @@ describe('VOICEVOX runtime integration', function () {
             ->toThrow(VoicevoxException::class);
     });
 
+    it('streams synthesized audio as wav header and pcm chunks', function () {
+        ['synthesizer' => $synthesizer, 'model' => $model] = voicevoxRuntimeFixture();
+
+        expect($model->samplingRate())->toBe(24000);
+
+        $audioQuery = $synthesizer->createAudioQuery('こんにちは、VOICEVOXです。', 0);
+        $stream = $synthesizer->streamingSynthesis($audioQuery, 0);
+
+        $header = $stream->next();
+        expect($header)->toHaveLength(44)
+            ->and($header)->toStartWith('RIFF');
+
+        $pcm = '';
+        while (($chunk = $stream->next()) !== null) {
+            expect(strlen($chunk) % 2)->toBe(0);
+            $pcm .= $chunk;
+        }
+
+        expect($pcm)->not->toBeEmpty()
+            ->and($stream->next())->toBeNull();
+
+        // ストリームを連結すると通常のsynthesisと同じWAVになる。
+        $wav = $synthesizer->synthesis($audioQuery, 0);
+        expect(strlen($header.$pcm))->toBe(strlen($wav));
+    });
+
+    it('rejects invalid streaming synthesis options', function () {
+        ['synthesizer' => $synthesizer] = voicevoxRuntimeFixture();
+
+        $audioQuery = $synthesizer->createAudioQuery('こんにちは', 0);
+
+        try {
+            $synthesizer->streamingSynthesis($audioQuery, 0, startOffset: 9999.0);
+            expect(false)->toBeTrue();
+        } catch (VoicevoxException $e) {
+            expect($e->getCode())->toBe(39);
+        }
+
+        try {
+            $synthesizer->streamingSynthesis($audioQuery, 0, segmentLength: 0.001);
+            expect(false)->toBeTrue();
+        } catch (VoicevoxException $e) {
+            expect($e->getCode())->toBe(40);
+        }
+    });
+
     it('supports user dictionary lifecycle and openjtalk integration', function () {
         ['openJtalk' => $openJtalk] = voicevoxRuntimeFixture();
 

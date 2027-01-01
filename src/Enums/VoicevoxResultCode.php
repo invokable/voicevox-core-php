@@ -111,6 +111,12 @@ enum VoicevoxResultCode: int
     /** AudioFeatureSliceの開始位置が終了位置を超えている。 */
     case StartExceedsEndError = 38;
 
+    /** ストリーミング音声合成の開始位置が範囲外。 */
+    case StartOffsetOutOfBoundsError = 39;
+
+    /** ストリーミング音声合成の区間長が短すぎる。 */
+    case SegmentLengthTooShortError = 40;
+
     /**
      * 結果コードを確認し、OK以外の場合はVoicevoxExceptionをスローする。
      *

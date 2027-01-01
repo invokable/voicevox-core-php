@@ -62,6 +62,8 @@ describe('VoicevoxResultCode', function () {
         expect(VoicevoxResultCode::StartOutOfBoundsError->value)->toBe(36);
         expect(VoicevoxResultCode::EndOutOfBoundsError->value)->toBe(37);
         expect(VoicevoxResultCode::StartExceedsEndError->value)->toBe(38);
+        expect(VoicevoxResultCode::StartOffsetOutOfBoundsError->value)->toBe(39);
+        expect(VoicevoxResultCode::SegmentLengthTooShortError->value)->toBe(40);
     });
 });
 
