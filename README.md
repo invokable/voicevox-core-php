@@ -41,7 +41,7 @@ Download the appropriate downloader for your OS and architecture from [voicevox_
 
 > [!NOTE]
 > If onnxruntime 1.17.3 is installed and the version does not match, specify 1.23.2 to download.
-> `./donwload --onnxruntime-version 1.23.2`
+> `./download --onnxruntime-version 1.23.2`
 
 ### 2. Move to a permanent location
 
