@@ -48,6 +48,14 @@ PHP版のための調査結果。これを元に実装する。
 
 - docs/voicevox-core-php-ffi-en.md
 
+## バージョンアップ作業
+
+- 対応する必要がないバージョンはスキップ
+- git submoduleを更新
+- docs内にPHP版で必要な対応作業の計画を残す
+- 英語README.mdと日本語README_jp.mdを同時に更新
+- バージョンは公式COREのバージョンと揃える
+
 ## コーディングガイドライン
 
 - VOICEVOXコア公式のPython版(blocking.py)を参考にクラス名、メソッド名を揃え忠実に移植する。メソッド名はPythonのスネークケース、PHPはキャメルケースなので一般的な慣習に合わせる。
