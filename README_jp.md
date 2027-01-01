@@ -39,11 +39,18 @@ composer require revolution/voicevox-core
 - `c_api/lib/` — 動的ライブラリファイル（`.so`、`.dylib`、または `.dll`）
 - `models/` — 圧縮されたモデルファイル（`.vvm`）
 
+> [!NOTE]
+> onnxruntime 1.17.3がインストールされてしまってバージョンが合わない場合は1.23.2を指定してダウンロードします。
+> `./donwload --onnxruntime-version 1.23.2`
+
 ### 2. 任意のパスに移動する
 
 ```bash
-mv voicevox_core ~/.local/voicevox_core
+mv voicevox_core ~/.local/
 ```
+
+> [!NOTE]
+> バージョンアップ時は事前に`~/.local/voicevox_core`を削除しておきます。
 
 ### 3. シンボリックリンクを張る（推奨）
 
